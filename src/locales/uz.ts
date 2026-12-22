@@ -395,6 +395,9 @@ export const uz = {
     noSchemaTitle: "Ma'lumotlar bazasi hali sozlanmagan",
     noSchemaText:
       "Supabase loyihasida jadvallar topilmadi yoki ularga ruxsat berilmagan. Supabase → SQL Editor'da loyihadagi supabase/schema.sql faylining oxirgi versiyasini to'liq ishga tushiring, so'ng «Qayta urinish»ni bosing.",
+    configTitle: 'Sayt sozlanmagan',
+    configText:
+      "Supabase manzili va kaliti berilmagan. Hosting (masalan, Vercel) sozlamalarida VITE_SUPABASE_URL va VITE_SUPABASE_PUBLISHABLE_KEY muhit o'zgaruvchilarini qo'shib, saytni qayta deploy qiling.",
     errorTitle: "Serverga ulanib bo'lmadi",
     errorText: "Ma'lumotlarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
   },

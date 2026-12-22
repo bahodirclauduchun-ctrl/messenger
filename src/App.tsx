@@ -10,7 +10,7 @@ import { StoryViewer } from './components/stories/StoryViewer';
 import { AuthScreen } from './components/auth/AuthScreen';
 import { AssistantWidget } from './components/assistant/AssistantWidget';
 import { t } from './locales';
-import { supabase } from './lib/supabase';
+import { supabase, supabaseConfigured } from './lib/supabase';
 import { signOut } from './lib/auth';
 import { DatabaseZap, Loader2 } from 'lucide-react';
 
@@ -22,6 +22,7 @@ export default function App() {
 
   // Supabase sessiyasi bo'lsa — ma'lumotlarni yuklaymiz, bo'lmasa ro'yxatdan o'tish ekrani
   useEffect(() => {
+    if (!supabaseConfigured) return;
     const store = useChatStore.getState;
     supabase.auth
       .getSession()
@@ -44,16 +45,17 @@ export default function App() {
     document.documentElement.style.setProperty('--msg-font', `${fontSize}px`);
   }, [fontSize]);
 
-  const screen =
-    status === 'no-schema' || status === 'error' ? (
-      <SyncProblem kind={status} />
-    ) : !sessionChecked || (status === 'loading' && !registered) ? (
-      <Splash />
-    ) : registered ? (
-      <Messenger />
-    ) : (
-      <AuthScreen />
-    );
+  const screen = !supabaseConfigured ? (
+    <SyncProblem kind="config" />
+  ) : status === 'no-schema' || status === 'error' ? (
+    <SyncProblem kind={status} />
+  ) : !sessionChecked || (status === 'loading' && !registered) ? (
+    <Splash />
+  ) : registered ? (
+    <Messenger />
+  ) : (
+    <AuthScreen />
+  );
 
   return (
     <>
@@ -73,7 +75,7 @@ function Splash() {
 }
 
 /** Jadvallar yaratilmagan yoki server javob bermayapti */
-function SyncProblem({ kind }: { kind: 'no-schema' | 'error' }) {
+function SyncProblem({ kind }: { kind: 'no-schema' | 'error' | 'config' }) {
   const [busy, setBusy] = useState(false);
   const retry = async () => {
     setBusy(true);
@@ -87,26 +89,32 @@ function SyncProblem({ kind }: { kind: 'no-schema' | 'error' }) {
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-danger/15 text-danger">
           <DatabaseZap size={30} aria-hidden />
         </div>
-        <h1 className="text-lg font-semibold text-text">{kind === 'no-schema' ? t.sync.noSchemaTitle : t.sync.errorTitle}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{kind === 'no-schema' ? t.sync.noSchemaText : t.sync.errorText}</p>
-        <div className="mt-6 flex justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => void signOut().finally(() => useChatStore.getState().logout())}
-            className="h-11 rounded-xl bg-field px-5 text-sm font-medium text-text transition-colors hover:bg-field-hover"
-          >
-            {t.menu.logout}
-          </button>
-          <button
-            type="button"
-            onClick={() => void retry()}
-            disabled={busy}
-            className="flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-70"
-          >
-            {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
-            {t.common.retry}
-          </button>
-        </div>
+        <h1 className="text-lg font-semibold text-text">
+          {kind === 'config' ? t.sync.configTitle : kind === 'no-schema' ? t.sync.noSchemaTitle : t.sync.errorTitle}
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          {kind === 'config' ? t.sync.configText : kind === 'no-schema' ? t.sync.noSchemaText : t.sync.errorText}
+        </p>
+        {kind !== 'config' && (
+          <div className="mt-6 flex justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => void signOut().finally(() => useChatStore.getState().logout())}
+              className="h-11 rounded-xl bg-field px-5 text-sm font-medium text-text transition-colors hover:bg-field-hover"
+            >
+              {t.menu.logout}
+            </button>
+            <button
+              type="button"
+              onClick={() => void retry()}
+              disabled={busy}
+              className="flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-70"
+            >
+              {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
+              {t.common.retry}
+            </button>
+          </div>
+        )}
       </div>
     </main>
   );
